@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Cloud Nine Flight · flap your arms to fly</title>
+  <meta name="description" content="A hands-free booth mini game: flap your arms in front of the camera to fly through nine cloud layers in 60 seconds.">
+  <meta name="theme-color" content="#0b1a5c">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Cloud Nine Flight game"></canvas>
+  <video id="video" playsinline muted></video>
+
+  <section id="setup" class="panel">
+    <h1>Cloud Nine Flight</h1>
+    <p class="tag">Flap your arms. Climb nine cloud layers in 60 seconds.</p>
+    <div class="buttons">
+      <button id="btnCamera" class="primary">Booth mode · play with your body</button>
+      <button id="btnKeys">Play with keyboard or touch</button>
+    </div>
+    <p id="setupStatus" class="small"></p>
+    <p class="small">Booth mode uses the camera to track your arms. Video is processed on this device and never uploaded or saved.</p>
+  </section>
+
+  <section id="attract" class="panel" hidden>
+    <h1>Cloud Nine Flight</h1>
+    <p class="tag" id="attractHint"></p>
+    <div class="meter"><div id="startMeter"></div></div>
+    <div class="cols">
+      <ul id="howto" class="howto"></ul>
+      <div><h2>Today's top flyers</h2><ol id="attractBoard" class="board"></ol></div>
+    </div>
+  </section>
+
+  <section id="countdown" class="panel center" hidden>
+    <div id="countNum" class="count">3</div>
+    <p class="tag">Stay where you are. Flap to climb, lean to steer.</p>
+  </section>
+
+  <section id="result" class="panel" hidden>
+    <h2 id="resTitle"></h2>
+    <p class="name" id="resName"></p>
+    <div class="score" id="resScore"></div>
+    <div class="stats" id="resStats"></div>
+    <p class="tag" id="resRank"></p>
+    <ol id="resultBoard" class="board"></ol>
+    <p class="small" id="againHint"></p>
+    <div class="meter"><div id="againMeter"></div></div>
+    <button id="cardBtn" hidden>Save my score card</button>
+  </section>
+
+  <div id="warn" class="warn" hidden>Step back into view to keep flying</div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
