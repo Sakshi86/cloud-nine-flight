@@ -59,7 +59,7 @@ function renderResult() {
   const rank = addResult({ name, score: s.score, layer: s.layer });
   const top = loadBoard();
   lastResult = { ...s, name, rank, at: top[rank - 1]?.at };
-  $('resTitle').textContent = s.reachedCloudNine ? 'You reached Cloud Nine!' : `You reached cloud layer ${s.layer} of ${CONFIG.layers}`;
+  $('resTitle').textContent = s.reachedCloudNine ? 'You reached Cloud Nine!' : (s.layer > 0 ? `You reached cloud layer ${s.layer} of ${CONFIG.layers}` : 'Nice take-off! Flap faster to reach the first cloud');
   $('resName').textContent = name;
   $('resScore').textContent = s.score.toLocaleString();
   $('resStats').innerHTML = `

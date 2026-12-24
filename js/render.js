@@ -164,7 +164,7 @@ export class Renderer {
     }
   }
   bird(x, y, p, lean) {
-    const g = this.g, size = 34 * Math.max(0.9, this.s * 1.3);
+    const g = this.g, size = 46 * Math.max(0.9, this.s * 1.3);
     const wing = p.stun > 0 ? Math.sin(performance.now() / 40) * 0.6 : 0.35 + this.flapAnim * -1.1 + Math.sin(performance.now() / 300) * 0.08;
     g.save(); g.translate(x, y); g.rotate(lean * 0.35);
     // glow trail
