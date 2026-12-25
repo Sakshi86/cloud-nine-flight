@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { createRound, step, summary, autopilot } from './sim.js';
 import { Renderer } from './render.js';
-import { CameraInput, KeyTouchInput } from './input.js';
+import { CameraInput, KeyTouchInput, HybridInput } from './input.js';
 import { Sfx } from './audio.js';
 import { loadBoard, addResult, clearBoard, callSign } from './leaderboard.js';
 
@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('game');
 const renderer = new Renderer(canvas);
 const sfx = new Sfx();
+const isPhone = matchMedia('(pointer: coarse)').matches;
 const ui = { setup: $('setup'), attract: $('attract'), countdown: $('countdown'), result: $('result'), warn: $('warn') };
 
 let input = null;          // CameraInput or KeyTouchInput
@@ -33,8 +34,13 @@ function setState(next) {
 }
 
 function startHint() {
-  return mode === 'camera'
-    ? 'Stand on the mark and <b>raise both wings</b> above your head to fly'
+  if (mode === 'camera') {
+    return isPhone
+      ? '<b>Raise both wings</b> above your head, or <b>touch and hold</b> the screen, to fly'
+      : 'Stand on the mark and <b>raise both wings</b> above your head to fly';
+  }
+  return isPhone
+    ? '<b>Touch and hold</b> anywhere for a second to fly'
     : 'Hold <b>Space</b> or <b>touch and hold</b> the screen for a second to fly';
 }
 
@@ -49,7 +55,11 @@ function renderAttract() {
   $('attractHint').innerHTML = startHint();
   $('howto').innerHTML = mode === 'camera'
     ? '<li><b>Flap</b> your arms to climb</li><li><b>Step or lean</b> left and right to steer</li><li>Fly <b>through gold rings</b> for combos</li><li>Dodge the <b>storm clouds</b></li>'
-    : '<li><b>Space / tap</b> to flap and climb</li><li><b>Arrows / drag</b> to steer</li><li>Fly <b>through gold rings</b> for combos</li><li>Dodge the <b>storm clouds</b></li>';
+      + (isPhone ? '<li>Prop the phone up about 2 m away so <b>both arms are in the corner picture</b></li>' : '')
+    : (isPhone
+      ? '<li><b>Tap fast</b> to flap and climb</li><li><b>Drag</b> left or right to steer</li>'
+      : '<li><b>Space / tap</b> to flap and climb</li><li><b>Arrows / drag</b> to steer</li>')
+      + '<li>Fly <b>through gold rings</b> for combos</li><li>Dodge the <b>storm clouds</b></li>';
   renderBoard($('attractBoard'));
 }
 
@@ -90,20 +100,53 @@ function scoreCard() {
   const a = document.createElement('a'); a.download = 'cloud-nine-flight-score.png'; a.href = c.toDataURL('image/png'); a.click();
 }
 
+const CAMERA_PROBLEMS = {
+  'no-camera-api': 'This browser can\'t use the camera here. Open the game in Chrome to play with your body.',
+  'camera-denied': 'Camera permission was turned down. Allow the camera for this site in Chrome to play with your body.',
+  'camera-timeout': 'The camera didn\'t start. Open the game in Chrome to play with your body.',
+  'camera-failed': 'The camera couldn\'t start. Open the game in Chrome to play with your body.',
+  'tracking-timeout': 'Body tracking took too long to load on this device.',
+};
+let touchInput = null;
+let starting = false;
+
 async function begin(chosen) {
+  if (starting) return;
+  starting = true;
   sfx.unlock();
+  touchInput = touchInput || new KeyTouchInput(window);
   mode = chosen;
-  $('setupStatus').textContent = chosen === 'camera' ? 'Starting camera and body tracking…' : '';
-  try {
-    if (chosen === 'camera') { input = new CameraInput($('video')); await input.start(); }
-    else input = new KeyTouchInput(canvas);
-  } catch (err) {
-    console.error(err);
-    $('setupStatus').textContent = 'Camera could not start, so keyboard and touch controls are on instead.';
-    mode = 'keys'; input = new KeyTouchInput(canvas);
+  const status = $('setupStatus');
+  status.textContent = chosen === 'camera' ? 'Starting the camera…' : '';
+  if (chosen === 'camera') {
+    $('btnCamera').disabled = true; $('btnKeys').disabled = true;
+    try {
+      const cam = new CameraInput($('video'));
+      await cam.start((msg) => { status.textContent = msg; });
+      input = new HybridInput(cam, touchInput);
+    } catch (err) {
+      console.error(err);
+      const why = CAMERA_PROBLEMS[err && err.code] || CAMERA_PROBLEMS['camera-failed'];
+      // Stay on the start screen so the player can read why, then play with touch instead.
+      status.textContent = `${why} You can play with touch right now.`;
+      $('btnCamera').disabled = false; $('btnKeys').disabled = false;
+      $('btnKeys').classList.add('primary'); $('btnCamera').classList.remove('primary');
+      starting = false;
+      return;
+    }
+  } else {
+    input = touchInput;
   }
   document.body.classList.toggle('camera-mode', mode === 'camera');
   setState('attract');
+}
+
+// On a phone, touch play comes first: body tracking needs the phone propped up a few steps away.
+if (isPhone) {
+  $('btnKeys').textContent = 'Play with touch';
+  $('btnKeys').classList.add('primary'); $('btnCamera').classList.remove('primary');
+  $('btnCamera').textContent = 'Camera mode · prop the phone up and flap your arms';
+  $('btnKeys').parentElement.prepend($('btnKeys'));
 }
 
 $('btnCamera').addEventListener('click', () => begin('camera'));
@@ -165,7 +208,7 @@ function frame(now) {
     if (held >= 1) setState('countdown');
     else if (stateTime > CONFIG.idleResetSeconds) setState('attract');
   }
-  if (mode === 'camera' && input && state !== 'setup') renderer.skeleton(ctl.landmarks, ctl.present);
+  if (mode === 'camera' && input && state !== 'setup') renderer.skeleton(ctl.landmarks, ctl.bodyPresent, $('video'));
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

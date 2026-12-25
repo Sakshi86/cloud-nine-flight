@@ -201,18 +201,38 @@ export class Renderer {
   }
 
   // small mirrored stick figure so players can see the camera is following them
-  skeleton(landmarks, present) {
-    const g = this.g, w = Math.min(180, this.W * 0.28), h = w * 0.75, x0 = this.W - w - 12, y0 = this.H - h - 12;
-    g.fillStyle = 'rgba(0,20,60,0.45)'; g.fillRect(x0, y0, w, h);
-    g.strokeStyle = present ? '#7fffb0' : '#ff8a8a'; g.lineWidth = 2; g.strokeRect(x0, y0, w, h);
-    if (!landmarks) {
-      g.fillStyle = '#fff'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center';
-      g.fillText('step into view', x0 + w / 2, y0 + h / 2); return;
+  skeleton(landmarks, present, video) {
+    const g = this.g, w = Math.min(180, this.W * 0.3), h = w * 0.75, x0 = this.W - w - 12, y0 = this.H - h - 12;
+    g.save();
+    g.beginPath(); g.rect(x0, y0, w, h); g.clip();
+    g.fillStyle = 'rgba(0,20,60,0.55)'; g.fillRect(x0, y0, w, h);
+    // Mirrored camera picture, so players can see whether their arms are in view.
+    if (video && video.readyState >= 2 && video.videoWidth) {
+      const vr = video.videoWidth / video.videoHeight, br = w / h;
+      let sw = video.videoWidth, sh = video.videoHeight, sx = 0, sy = 0;
+      if (vr > br) { sw = sh * br; sx = (video.videoWidth - sw) / 2; } else { sh = sw / br; sy = (video.videoHeight - sh) / 2; }
+      g.save();
+      g.globalAlpha = 0.75;
+      g.translate(x0 + w, y0); g.scale(-1, 1);
+      g.drawImage(video, sx, sy, sw, sh, 0, 0, w, h);
+      g.restore();
     }
-    const P = (i) => [x0 + (1 - landmarks[i].x) * w, y0 + landmarks[i].y * h];
-    const bones = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24]];
-    g.strokeStyle = '#ffffff'; g.lineWidth = 3;
-    for (const [a, b] of bones) { const [ax, ay] = P(a), [bx, by] = P(b); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); }
-    const [nx, ny] = P(0); g.beginPath(); g.arc(nx, ny, 6, 0, 7); g.stroke();
+    if (landmarks) {
+      const ok = (i) => landmarks[i] && (landmarks[i].visibility === undefined || landmarks[i].visibility > 0.5);
+      const P = (i) => [x0 + (1 - landmarks[i].x) * w, y0 + landmarks[i].y * h];
+      const bones = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24]];
+      g.strokeStyle = '#ffffff'; g.lineWidth = 3;
+      for (const [a, b] of bones) {
+        if (!ok(a) || !ok(b)) continue;
+        const [ax, ay] = P(a), [bx, by] = P(b); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+      }
+      if (ok(0)) { const [nx, ny] = P(0); g.beginPath(); g.arc(nx, ny, 6, 0, 7); g.stroke(); }
+    }
+    g.restore();
+    g.strokeStyle = present ? '#7fffb0' : '#ff8a8a'; g.lineWidth = 2; g.strokeRect(x0, y0, w, h);
+    if (!present) {
+      g.fillStyle = '#fff'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillText(landmarks ? 'show both arms' : 'step into view', x0 + w / 2, y0 + h - 10);
+    }
   }
 }
