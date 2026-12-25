@@ -6,6 +6,14 @@ import { readBody, FlapDetector } from './gesture.js';
 const MP_BASE = new URL('../vendor/mediapipe', import.meta.url).href;
 const POSE_MODEL = new URL('../models/pose_landmarker_lite.task', import.meta.url).href;
 
+export class CameraError extends Error {
+  constructor(code) { super(code); this.code = code; }
+}
+
+function withTimeout(promise, ms, code) {
+  return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new CameraError(code)), ms))]);
+}
+
 // Hands-free camera control. Video frames are processed on this device only and never uploaded.
 export class CameraInput {
   constructor(videoEl) {
@@ -16,20 +24,31 @@ export class CameraInput {
     this.ready = false;
   }
 
-  async start() {
-    const { PoseLandmarker, FilesetResolver } = await import(`${MP_BASE}/vision_bundle.mjs`);
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false,
-    });
+  async start(onStatus = () => {}) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new CameraError('no-camera-api');
+    }
+    onStatus('Asking for the camera…');
+    let stream;
+    try {
+      stream = await withTimeout(navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false,
+      }), 20000, 'camera-timeout');
+    } catch (err) {
+      throw err instanceof CameraError ? err : new CameraError(err && err.name === 'NotAllowedError' ? 'camera-denied' : 'camera-failed');
+    }
     this.video.srcObject = stream;
-    await this.video.play();
+    await this.video.play().catch(() => {});
+    onStatus('Loading body tracking…');
+    const { PoseLandmarker, FilesetResolver } = await withTimeout(import(`${MP_BASE}/vision_bundle.mjs`), 30000, 'tracking-timeout');
     const files = await FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
     const make = (delegate) => PoseLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetPath: POSE_MODEL, delegate },
       runningMode: 'VIDEO', numPoses: 1,
       minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
     });
-    try { this.pose = await make('GPU'); } catch { this.pose = await make('CPU'); }
+    try { this.pose = await withTimeout(make('GPU'), 30000, 'tracking-timeout'); }
+    catch { this.pose = await withTimeout(make('CPU'), 30000, 'tracking-timeout'); }
     this.ready = true;
   }
 
@@ -69,19 +88,22 @@ export class KeyTouchInput {
       keys.delete(e.code); this.keyLean = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0);
     });
     let startX = null;
-    target.addEventListener('pointerdown', (e) => {
+    // Listen on the whole window: on a phone the menu panels cover most of the canvas.
+    const surface = target || window;
+    surface.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('button, a')) return;
       this.lastInput = performance.now();
       this.flaps.push({ power: 1 }); this.holdStart = performance.now();
       startX = e.clientX;
     });
-    target.addEventListener('pointermove', (e) => {
+    surface.addEventListener('pointermove', (e) => {
       if (startX === null) return;
       this.touchLean = Math.max(-1, Math.min(1, (e.clientX - startX) / (window.innerWidth * 0.25)));
     });
     const end = () => { startX = null; this.touchLean = null; this.holdStart = null; };
-    target.addEventListener('pointerup', end);
-    target.addEventListener('pointercancel', end);
+    surface.addEventListener('pointerup', end);
+    surface.addEventListener('pointercancel', end);
   }
   calibrate() {}
   resetRound() { this.flaps = []; }
@@ -92,6 +114,25 @@ export class KeyTouchInput {
     return {
       present: nowMs - this.lastInput < 30000, lean: this.lean, flaps,
       wingsUpMs: this.holdStart === null ? 0 : nowMs - this.holdStart, landmarks: null,
+    };
+  }
+}
+
+// Camera mode keeps touch and keyboard working too, so a phone player (or a judge) can always play.
+export class HybridInput {
+  constructor(camera, touch) { this.camera = camera; this.touch = touch; }
+  calibrate() { this.camera.calibrate(); }
+  resetRound() { this.camera.resetRound(); this.touch.resetRound(); }
+  poll(nowMs) {
+    const c = this.camera.poll(nowMs), t = this.touch.poll(nowMs);
+    const touchActive = t.flaps.length > 0 || t.wingsUpMs > 0 || Math.abs(t.lean) > 0.05;
+    return {
+      present: c.present || t.present,
+      lean: Math.max(-1, Math.min(1, (c.present ? c.lean : 0) + t.lean)),
+      flaps: [...c.flaps, ...t.flaps],
+      wingsUpMs: Math.max(c.wingsUpMs, t.wingsUpMs),
+      landmarks: c.landmarks,
+      bodyPresent: c.present, touchActive,
     };
   }
 }
