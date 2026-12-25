@@ -1,0 +1,12 @@
+{
+  "name": "cloud-nine-flight",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hands-free arm-flapping booth mini game for Cloud9 events",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "npx -y serve ."
+  }
+}
