@@ -28,7 +28,7 @@ function show(name) { for (const [k, el] of Object.entries(ui)) if (k !== 'warn'
 function setState(next) {
   state = next; stateTime = 0;
   if (next === 'attract') { round = createRound(Math.floor(Math.random() * 1e6)); renderAttract(); show('attract'); }
-  if (next === 'countdown') { show('countdown'); input.calibrate(); lastBeep = 0; }
+  if (next === 'countdown') { $('countHint').textContent = mode === 'camera' ? 'Stay where you are. Flap to climb, lean to steer.' : 'Tap fast to climb, drag left or right to steer.'; show('countdown'); input.calibrate(); lastBeep = 0; }
   if (next === 'play') { round = createRound(Math.floor(Math.random() * 1e6)); input.resetRound(); lostFor = 0; show(null); renderer.camAlt = 0; }
   if (next === 'result') { sfx.end(); renderResult(); show('result'); }
 }
