@@ -73,7 +73,8 @@ export class ArenaView {
     }
     this.flashes = this.flashes.filter(f => f.life > 0);
     const pos = new Map();
-    for (const u of this.b.units) {
+    // fallen fighters first, so the living draw on top of them
+    for (const u of [...this.b.units].sort((a, b) => a.alive - b.alive)) {
       const p = this.prev.get(u.uid) || u;
       const ux = p.x + (u.x - p.x) * alpha, uy = p.y + (u.y - p.y) * alpha;
       const [x, y] = this.pt(ux, uy); pos.set(u.uid, [x, y]);
@@ -97,7 +98,7 @@ export class ArenaView {
       }
       // name and status
       ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.round(size * 0.5)}px system-ui, sans-serif`; ctx.textAlign = 'center';
-      ctx.fillText(u.name, x, y + size + 14);
+      if (u.alive) ctx.fillText(u.name, x, y + size + 14);
       const st = u.stun > 0 ? 'stunned' : u.silence > 0 ? 'silenced' : u.taunted > 0 ? 'taunted' : '';
       if (st && u.alive) { ctx.fillStyle = '#ffd75a'; ctx.font = `700 ${Math.round(size * 0.42)}px system-ui, sans-serif`; ctx.fillText(st, x, y + size + 26); }
       ctx.restore();
