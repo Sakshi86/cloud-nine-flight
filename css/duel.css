@@ -56,11 +56,11 @@ button:disabled { opacity: .45; cursor: default; }
 .bubble::before { content: "AI"; background: var(--ai); color: #fff; font-size: 11px; font-weight: 900; border-radius: 6px; padding: 1px 5px; margin-right: 8px; }
 .bubble.thinking { opacity: .75; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding-bottom: 92px; }
-@media (max-width: 420px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-.card { text-align: left; padding: 10px; display: grid; grid-template-columns: 40px 1fr; gap: 2px 10px; align-items: center; border-radius: 14px; position: relative; min-height: 86px; }
+@media (max-width: 560px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { text-align: left; padding: 10px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 10px; align-items: center; border-radius: 14px; position: relative; min-height: 86px; }
 .card .icon { grid-row: span 3; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; }
 .card .icon svg { width: 24px; height: 24px; fill: currentColor; }
-.card .nm { font-weight: 800; font-size: 16px; }
+.card .nm { font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card .rl { font-size: 12px; color: var(--muted); }
 .card .hint { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 6px; justify-self: start; }
 .hint.good { background: #2fd38a33; color: #7dffc1; } .hint.bad { background: #ff5a7a33; color: #ffa0b3; }
