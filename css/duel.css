@@ -77,10 +77,10 @@ button:disabled { opacity: .45; cursor: default; }
 /* battle */
 .battle-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
 .predict { font-weight: 700; }
-.chip { padding: 8px 12px; font-size: 14px; border-radius: 999px; }
+.chip { padding: 8px 12px; font-size: 14px; border-radius: 999px; white-space: nowrap; }
 .battle-buttons { display: flex; gap: 8px; }
 #arena { width: 100%; height: min(70vh, 560px); display: block; border-radius: 18px; background: #0b1a52; border: 1px solid var(--line); touch-action: manipulation; }
-@media (orientation: portrait) and (max-width: 700px) { #arena { height: calc(100svh - 80px); max-height: 820px; } }
+@media (orientation: portrait) and (max-width: 700px) { #arena { height: calc(100svh - 120px); max-height: 820px; } .predict { font-size: 15px; } }
 .ticker { min-height: 48px; margin-top: 8px; font-size: 14px; color: var(--muted); }
 
 /* result */
