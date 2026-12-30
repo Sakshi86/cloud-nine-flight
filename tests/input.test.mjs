@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HybridInput } from '../js/input.js';
+import { HybridInput } from '../flight/js/input.js';
 
 const fake = (out) => ({ poll: () => out, calibrate() {}, resetRound() {} });
 
