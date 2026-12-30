@@ -43,6 +43,7 @@ button:disabled { opacity: .45; cursor: default; }
 .slot { width: clamp(42px, 8vw, 64px); height: clamp(42px, 8vw, 64px); border-radius: 12px; border: 2px dashed var(--line); display: grid; place-items: center; font-size: 10px; text-align: center; overflow: hidden; }
 .slot.filled { border-style: solid; }
 .slot svg { width: 55%; height: 55%; fill: currentColor; }
+.slot span { display: block; max-width: 100%; font-size: 8px; line-height: 1; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 .turn { text-align: center; min-width: 96px; }
 #turnText { font-weight: 800; }
 .timer { font-size: 30px; font-weight: 900; color: var(--gold); line-height: 1.1; }
@@ -65,7 +66,7 @@ button:disabled { opacity: .45; cursor: default; }
 .hint.good { background: #2fd38a33; color: #7dffc1; } .hint.bad { background: #ff5a7a33; color: #ffa0b3; }
 .card.sel { border-color: var(--gold); background: #ffd75a22; }
 .card.gone { opacity: .25; pointer-events: none; }
-.card.gone::after { content: attr(data-why); position: absolute; right: 8px; top: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.card.gone::after { content: attr(data-why); position: absolute; right: 8px; bottom: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
 .lock-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); background: #08133fee; backdrop-filter: blur(6px);
   display: flex; gap: 10px; align-items: center; justify-content: center; border-top: 1px solid var(--line); }
 .preview { flex: 1; max-width: 760px; font-size: 14px; color: var(--muted); }
@@ -78,6 +79,7 @@ button:disabled { opacity: .45; cursor: default; }
 .chip { padding: 8px 12px; font-size: 14px; border-radius: 999px; }
 .battle-buttons { display: flex; gap: 8px; }
 #arena { width: 100%; height: min(70vh, 560px); display: block; border-radius: 18px; background: #0b1a52; border: 1px solid var(--line); touch-action: manipulation; }
+@media (orientation: portrait) and (max-width: 700px) { #arena { height: calc(100svh - 80px); max-height: 820px; } }
 .ticker { min-height: 48px; margin-top: 8px; font-size: 14px; color: var(--muted); }
 
 /* result */
