@@ -71,13 +71,21 @@ function renderDraft() {
   $('oddsP').style.width = `${Math.round(p * 100)}%`;
   $('oddsText').textContent = draft.P.length + draft.A.length === 0 ? 'Win chance: even' : `Win chance · You ${Math.round(p * 100)}% · AI ${100 - Math.round(p * 100)}%`;
   const yourTurn = !draft.done && draft.current.side === 'P';
+  // Green tags go only on the three picks the model rates best right now, so they mean something.
+  const top = new Set();
+  if (yourTurn && draft.current.type === 'pick') {
+    draft.available().map(id => [id, winChance([...draft.P, id], draft.A)])
+      .sort((x, y) => y[1] - x[1]).slice(0, 3).forEach(([id]) => top.add(id));
+  }
   $('grid').querySelectorAll('.card').forEach(c => {
     const id = c.dataset.id, gone = draft.taken(id);
     c.classList.toggle('gone', gone);
     c.dataset.why = draft.bans.includes(id) ? 'Banned' : draft.P.includes(id) ? 'Yours' : draft.A.includes(id) ? 'AI' : '';
     c.disabled = gone || !yourTurn;
     const hintEl = c.querySelector('.hint');
-    const hint = !gone && yourTurn && draft.current.type === 'pick' ? cardHint(id, draft) : null;
+    let hint = !gone && yourTurn && draft.current.type === 'pick' ? cardHint(id, draft) : null;
+    if (hint && hint.tone === 'good' && !top.has(id)) hint = null;
+    if (!hint && top.has(id)) hint = { tone: 'good', text: 'Strong pick' };
     hintEl.hidden = !hint;
     if (hint) { hintEl.textContent = hint.text; hintEl.className = `hint ${hint.tone}`; }
   });
@@ -92,7 +100,7 @@ function nextTurn() {
   if (draft.done) { renderDraft(); return startBattle(); }
   renderDraft();
   if (draft.current.side === 'A') return aiTurn();
-  $('preview').textContent = draft.current.type === 'ban' ? 'Ban one fighter so neither side can use it.' : 'Tap a fighter. Green tags show what it beats or pairs with.';
+  $('preview').textContent = draft.current.type === 'ban' ? 'Ban one fighter so neither side can use it.' : 'Tap a fighter. Green tags mark the 3 strongest picks right now.';
   deadline = Date.now() + TURN_SECONDS * 1000;
   const tick = () => {
     const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
