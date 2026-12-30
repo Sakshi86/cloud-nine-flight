@@ -40,10 +40,11 @@ button:disabled { opacity: .45; cursor: default; }
 .team-name { font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; }
 .team.you .team-name { color: #8fc1ff; } .team.ai { text-align: right; } .team.ai .team-name { color: #ffa0b3; }
 .slots { display: flex; gap: 6px; margin-top: 4px; } .team.ai .slots { justify-content: flex-end; }
-.slot { width: clamp(42px, 8vw, 64px); height: clamp(42px, 8vw, 64px); border-radius: 12px; border: 2px dashed var(--line); display: grid; place-items: center; font-size: 10px; text-align: center; overflow: hidden; }
+.slot { width: clamp(46px, 10.5vw, 72px); height: clamp(42px, 8vw, 64px); border-radius: 12px; border: 2px dashed var(--line); display: grid; place-items: center; font-size: 10px; text-align: center; overflow: hidden; }
 .slot.filled { border-style: solid; }
 .slot svg { width: 55%; height: 55%; fill: currentColor; }
 .slot span { display: block; max-width: 100%; font-size: 8px; line-height: 1; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+@media (max-width: 460px) { .slot { width: 40px; height: 40px; } .slot span { display: none; } .slot svg { width: 60%; height: 60%; } }
 .turn { text-align: center; min-width: 96px; }
 #turnText { font-weight: 800; }
 .timer { font-size: 30px; font-weight: 900; color: var(--gold); line-height: 1.1; }

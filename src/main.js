@@ -114,7 +114,7 @@ function playerMove(id, timedOut) {
   if (!draft || draft.done || draft.current.side !== 'P') return;
   const type = draft.current.type;
   draft.apply(id);
-  if (timedOut) $('bubble').textContent = `Time ran out, so ${type === 'ban' ? 'I banned' : 'you got'} ${BY_ID[id].name} for you.`;
+  if (timedOut) $('bubble').textContent = `Time ran out, so I ${type === 'ban' ? 'banned' : 'picked'} ${BY_ID[id].name} for you.`;
   nextTurn();
 }
 async function aiTurn() {
