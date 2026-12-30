@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readBody, FlapDetector, LM } from '../js/gesture.js';
+import { readBody, FlapDetector, LM } from '../flight/js/gesture.js';
 
 // Build a fake MediaPipe landmark array for a player standing at centerX with arms at armUp shoulder-widths.
 function pose({ centerX = 0.5, armUp = 0, sw = 0.2, shoulderY = 0.4 } = {}) {

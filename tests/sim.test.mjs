@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRound, step, summary, autopilot } from '../js/sim.js';
+import { createRound, step, summary, autopilot } from '../flight/js/sim.js';
 
 function play(seed, flapsPerSecond, steer = true) {
   const r = createRound(seed);
