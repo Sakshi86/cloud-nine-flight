@@ -6,7 +6,7 @@ This page is the honest version of how that worked: what the AI did, what I did,
 
 ## Who did what
 
-- **Me (Sakshi):** picked the hackathon, rejected the first game, chose Draft Duel, tested every build on my phone, decided what to keep, and merged every change. I don't write code day to day.
+- **Me (Sakshi):** picked the hackathon, rejected the first game, chose Draft Duel, tested every build on my phone, decided what to keep, and merged every change.
 - **Claude (Anthropic's assistant, in the Claude Duet app):** wrote most of the code, the tests and the balance tools, and checked each build on a phone-size browser before I saw it.
 - **Junie (JetBrains):** runs on this repo as a GitHub Action, so I can start it from my phone by commenting on an issue. Its work is in the section below.
 - **JetBrains Air:** connected to this repo for code review.
